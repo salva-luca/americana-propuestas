@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Propuesta de jingle · Americana Records</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Todo lo que cambia por cliente vive en config.js -->
+  <script src="config.js"></script>
+</head>
+<body>
+  <main class="stage">
+    <div class="side-bg" aria-hidden="true"><span class="glow"></span></div>
+
+    <header class="intro">
+      <div class="topline">
+        <img class="am-logo" src="assets/logo-americana-cream.png" alt="Americana Records">
+        <span class="tag" data-bind="topTag"></span>
+      </div>
+
+      <div class="hero">
+        <div class="badge" id="badge">
+          <span class="pulse"></span><span class="pulse"></span><span class="pulse"></span>
+          <svg class="ring" id="ring" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="ringPath" d="M100,100 m-86,0 a86,86 0 1,1 172,0 a86,86 0 1,1 -172,0"/></defs>
+            <text><textPath href="#ringPath" id="ringText" textLength="538" lengthAdjust="spacing"></textPath></text>
+          </svg>
+          <img class="badge__logo" id="badgeLogo" data-bind-src="client.logo" data-bind-alt="client.logoAlt" alt="">
+        </div>
+        <div class="titles">
+          <p class="eyebrow" data-bind="hero.eyebrow"></p>
+          <h1 data-bind="hero.title"></h1>
+        </div>
+      </div>
+    </header>
+
+    <section class="story" id="rationale" aria-label="Racional"></section>
+
+    <div class="bridge" aria-hidden="true">
+      <svg id="bridge" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMax meet"></svg>
+    </div>
+
+    <section class="listen" id="escucha">
+      <div class="listen__head">
+        <h2 data-bind="listen.title"></h2>
+        <span class="hint" data-bind="listen.hint"></span>
+      </div>
+      <ol class="tracks" id="tracks"></ol>
+    </section>
+
+    <footer class="closing">
+      <p class="closing__text" data-bind="closing.text"></p>
+      <div class="closing__row">
+        <a class="btn" id="closingCta" hidden target="_blank" rel="noopener"></a>
+        <span class="sign" data-bind="footer"></span>
+      </div>
+    </footer>
+  </main>
+
+  <template id="trackTpl">
+    <li class="track">
+      <span class="track__len"></span>
+      <div class="track__main">
+        <div class="track__top">
+          <h3 class="track__title"></h3>
+          <span class="track__desc"></span>
+        </div>
+        <div class="wave" role="slider" tabindex="0" aria-label="Posición" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas></canvas></div>
+        <div class="track__meta">
+          <span class="track__time"><span class="t-cur">0:00</span> / <span class="t-dur">--:--</span></span>
+          <button class="track__skip" type="button" aria-label="Avanzar 10 segundos">+10 s</button>
+        </div>
+      </div>
+      <button class="track__play" type="button" aria-label="Reproducir">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      </button>
+      <audio preload="metadata"></audio>
+    </li>
+  </template>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
