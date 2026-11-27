@@ -36,23 +36,75 @@
     const d = document.createElementNS(SVGNS, 'tspan'); d.setAttribute('class', 'dot'); d.textContent = '  ●  '; tp.appendChild(d);
   });
 
-  /* ---------- Puente ecualizador ---------- */
-  const bridge = document.getElementById('bridge');
-  const DECK = 215, X0 = 40, X1 = 960, CY = -155, N = 37;
-  const archAt = (u) => (1 - u) * (1 - u) * DECK + 2 * u * (1 - u) * CY + u * u * DECK;
-  const mk = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); bridge.appendChild(e); return e; };
-  const hangers = [];
-  for (let i = 0; i < N; i++) {
-    const u = 0.05 + (i / (N - 1)) * 0.9, x = X0 + (X1 - X0) * u, top = archAt(u) + 6;
-    mk('line', { class: 'hanger', x1: x, x2: x, y1: DECK, y2: top });
-    const lit = mk('line', { class: 'lit', x1: x, x2: x, y1: DECK, y2: DECK });
-    hangers.push({ lit, top, v: 0 });
+  /* ---------- Modo claro (theme.mode: 'light') ---------- */
+  const light = t.mode === 'light';
+  if (C.hero && C.hero.stacked) document.querySelector('.hero').classList.add('hero--stacked');
+  if (light) {
+    document.body.classList.add('light');
+    const am = document.querySelector('.am-logo'); if (am) am.src = 'assets/logo-americana-color.png';
   }
-  mk('path', { class: 'arch', d: `M${X0} ${DECK} Q500 ${CY} ${X1} ${DECK}` });
-  mk('line', { class: 'deck', x1: 0, x2: 1000, y1: DECK, y2: DECK });
-  mk('line', { class: 'deck road', x1: 0, x2: 1000, y1: DECK + 17, y2: DECK + 17 });
 
-  /* ---------- Análisis de audio (para que el escudo y el puente bailen) ---------- */
+  /* ---------- Sin palabras solas en la última línea ---------- */
+  function noOrphan(el) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const nodes = [];
+    while (w.nextNode()) nodes.push(w.currentNode);
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const txt = nodes[i].nodeValue.replace(/\s+$/, ''), k = txt.lastIndexOf(' ');
+      if (k > 0) { nodes[i].nodeValue = txt.slice(0, k) + '\u00A0' + txt.slice(k + 1) + nodes[i].nodeValue.slice(txt.length); return; }
+      if (txt.trim()) return; // la última palabra está pegada a un tag: no se toca
+    }
+  }
+  document.querySelectorAll('.story p, .closing__text, .intro h1, .listen h2, .eyebrow').forEach(noOrphan);
+
+  /* ---------- Ecualizador: puente (default) o burbujas (eq: 'bubbles') ---------- */
+  const eqSvg = document.getElementById('bridge');
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); (parent || eqSvg).appendChild(e); return e; };
+  const bars = []; // { v, set(v) }
+  let N, spawnBubble = null, tickRising = null;
+  if (C.eq === 'bubbles') {
+    eqSvg.parentElement.classList.add('eq-bubbles');
+    const BASE = 248, rnd = (a, b) => a + Math.random() * (b - a);
+    const rising = mk('g', { class: 'rising' }), foam = mk('g', { class: 'foam' });
+    N = 26;
+    const order = [...Array(N).keys()].sort(() => Math.random() - 0.5); // las grandes y chicas se mezclan
+    order.forEach((i) => {
+      const x = 28 + (944 * i) / (N - 1) + rnd(-10, 10), r0 = rnd(12, 22), grow = rnd(30, 56);
+      const g = mk('g', {}, foam);
+      const c = mk('circle', { class: 'bub', cx: x, cy: BASE - r0, r: r0 }, g);
+      const hl = mk('circle', { class: 'shine', cx: x, cy: BASE - r0, r: r0 * 0.22 }, g);
+      bars[i] = { v: 0, set(v) { const r = r0 + v * grow, cy = BASE - r; c.setAttribute('r', r.toFixed(1)); c.setAttribute('cy', cy.toFixed(1)); hl.setAttribute('cx', (x - r * 0.38).toFixed(1)); hl.setAttribute('cy', (cy - r * 0.38).toFixed(1)); hl.setAttribute('r', (r * 0.2).toFixed(1)); } };
+    });
+    const flying = [];
+    spawnBubble = () => {
+      if (flying.length > 36) return;
+      const r = rnd(3, 9), x = rnd(40, 960);
+      flying.push({ el: mk('circle', { class: 'bub fly', cx: x, cy: BASE - 20, r }, rising), x, y: BASE - 20, r, sp: rnd(45, 110), ph: rnd(0, 6) });
+    };
+    tickRising = (dt, ts) => {
+      for (let i = flying.length - 1; i >= 0; i--) {
+        const b = flying[i]; b.y -= b.sp * dt;
+        const life = Math.max(0, b.y / (BASE - 20));
+        b.el.setAttribute('cy', b.y.toFixed(1)); b.el.setAttribute('cx', (b.x + Math.sin(ts * 2 + b.ph) * 8).toFixed(1));
+        b.el.style.opacity = Math.min(1, life * 1.6).toFixed(2);
+        if (b.y < -20) { b.el.remove(); flying.splice(i, 1); }
+      }
+    };
+  } else {
+    const DECK = 215, X0 = 40, X1 = 960, CY = -155;
+    N = 37;
+    const archAt = (u) => (1 - u) * (1 - u) * DECK + 2 * u * (1 - u) * CY + u * u * DECK;
+    for (let i = 0; i < N; i++) {
+      const u = 0.05 + (i / (N - 1)) * 0.9, x = X0 + (X1 - X0) * u, top = archAt(u) + 6;
+      mk('line', { class: 'hanger', x1: x, x2: x, y1: DECK, y2: top });
+      const lit = mk('line', { class: 'lit', x1: x, x2: x, y1: DECK, y2: DECK });
+      bars.push({ v: 0, set(v) { lit.setAttribute('y2', (DECK - v * (DECK - top)).toFixed(1)); } });
+    }
+    mk('path', { class: 'arch', d: `M${X0} ${DECK} Q500 ${CY} ${X1} ${DECK}` });
+    mk('line', { class: 'deck', x1: 0, x2: 1000, y1: DECK, y2: DECK });
+    mk('line', { class: 'deck road', x1: 0, x2: 1000, y1: DECK + 17, y2: DECK + 17 });
+  }
+
+  /* ---------- Análisis de audio (para que el escudo y el ecualizador bailen) ---------- */
   let actx = null, analyser = null, bins = null;
   const sources = new WeakMap();
   function connect(audio) {
@@ -183,15 +235,19 @@
     if (!reduced) { angle = (angle + dt * (7 + level * 70)) % 360; ring.style.transform = `rotate(${angle}deg)`; }
 
     const mid = (N - 1) / 2, ts = now / 1000;
-    hangers.forEach((h, i) => {
+    bars.forEach((h, i) => {
       let v;
       if (playing && spectrum) { const b = 2 + Math.round((Math.abs(i - mid) / mid) * 52); v = Math.pow(spectrum[b] / 255, 1.6) * 1.15; }
       else if (playing) v = 0.35 + 0.3 * Math.sin(ts * 7 + i * 0.7) * Math.sin(ts * 2.3 + i * 0.25);
       else v = reduced ? 0.15 : 0.12 + 0.1 * (0.5 + 0.5 * Math.sin(ts * 1.6 - i * 0.32));
       v = Math.max(0.04, Math.min(1, v));
       h.v += (v - h.v) * 0.35;
-      h.lit.setAttribute('y2', (DECK - h.v * (DECK - h.top)).toFixed(1));
+      h.set(h.v);
     });
+    if (spawnBubble && !reduced) {
+      if (Math.random() < dt * (playing ? 2 + level * 26 : 0.8)) spawnBubble();
+      tickRising(dt, ts);
+    }
 
     if (playing) current.refresh();
     requestAnimationFrame(frame);

@@ -269,3 +269,62 @@ body.is-live .pulse { animation-play-state: running; }
   *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }
   .bridge .arch { stroke-dashoffset: 0; }
 }
+
+/* ---------- Sin palabras sueltas al final de los textos ---------- */
+p, .track__desc { text-wrap: pretty; }
+.listen__head { flex-direction: column; align-items: flex-start; gap: 4px; }
+.listen h2 { white-space: nowrap; font-size: clamp(28px, min(3vw, 5.6vh), 46px); }
+
+/* ---------- Título debajo del logo, a todo el ancho (hero.stacked) ---------- */
+.hero--stacked {
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "badge eyebrow" "title title";
+  align-items: center; column-gap: clamp(28px, 3vw, 48px);
+}
+.hero--stacked .titles { display: contents; }
+.hero--stacked .badge { grid-area: badge; --size: clamp(100px, 18vh, 190px); }
+.hero--stacked .eyebrow { grid-area: eyebrow; }
+.hero--stacked h1 { grid-area: title; margin-top: 0; font-size: clamp(36px, min(4.4vw, 7.4vh), 72px); }
+
+/* ---------- Ecualizador de burbujas (eq: 'bubbles') ---------- */
+.eq-bubbles svg { overflow: hidden; }
+.eq-bubbles .bub { fill: rgba(255,255,255,.5); stroke: color-mix(in srgb, var(--sky) 85%, transparent); stroke-width: 2.5; }
+.eq-bubbles .bub.fly { fill: rgba(255,255,255,.35); stroke-width: 1.8; }
+.eq-bubbles .shine { fill: #fff; opacity: .9; }
+
+/* ---------- Modo claro (theme.mode: 'light'): blanco y celeste ---------- */
+body.light .side-bg {
+  background:
+    radial-gradient(90% 55% at 18% 8%, #fff, transparent 62%),
+    linear-gradient(175deg, color-mix(in srgb, var(--sky) 14%, #fff), color-mix(in srgb, var(--sky) 42%, #fff));
+}
+body.light .side-bg::after { background-image: radial-gradient(color-mix(in srgb, var(--brand) 12%, transparent) 1px, transparent 1px); }
+body.light .glow { background: radial-gradient(circle, rgba(255,255,255,.95), transparent 65%); }
+body.light .intro, body.light .story, body.light .bridge { color: var(--ink); }
+body.light .tag { border-color: color-mix(in srgb, var(--brand) 28%, transparent); color: var(--brand); }
+body.light .ring text { fill: var(--brand); }
+body.light .ring tspan.dot { fill: var(--sky); }
+body.light .badge__logo { filter: drop-shadow(0 14px 24px color-mix(in srgb, var(--brand) 22%, transparent)); }
+body.light .pulse { border-color: color-mix(in srgb, var(--sky) 80%, transparent); }
+body.light .eyebrow { color: var(--brand); }
+body.light .eyebrow::before { background: var(--sky); }
+body.light .intro h1 { color: var(--brand); }
+body.light .story p { color: color-mix(in srgb, var(--ink) 82%, transparent); }
+body.light .story strong { color: var(--brand); background: linear-gradient(transparent 60%, color-mix(in srgb, var(--sky) 45%, transparent) 60%); }
+body.light .track { background: var(--tint); }
+body.light .track__play { background: var(--accent); }
+body.light .track.is-playing {
+  background: linear-gradient(135deg, var(--sky), var(--accent));
+  box-shadow: 0 22px 44px -14px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+body.light .track.is-playing .track__play { background: #fff; color: var(--accent); }
+body.light .track.is-playing .track__play::after { border-color: rgba(255,255,255,.7); }
+body.light .closing__text { border-left-color: var(--sky); }
+@media (max-width: 900px) {
+  body.light .intro { background: linear-gradient(180deg, #fff, color-mix(in srgb, var(--sky) 26%, #fff)); }
+  body.light .bridge { background: linear-gradient(180deg, color-mix(in srgb, var(--sky) 26%, #fff), color-mix(in srgb, var(--sky) 40%, #fff)); }
+  .hero--stacked { column-gap: 22px; }
+  .hero--stacked .badge { --size: 96px; }
+  .hero--stacked h1 { font-size: clamp(32px, 10vw, 46px); }
+  .listen h2 { font-size: clamp(26px, 8vw, 34px); }
+  .eq-bubbles { height: 100px; }
+}

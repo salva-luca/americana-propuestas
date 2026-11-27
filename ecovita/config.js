@@ -1,4 +1,4 @@
-/* Ecovita · propuesta de jingle "Rinde, perfuma, acompaña"
+/* Ecovita · propuesta de jingle "Olor a limpio todo el día"
    Masters: 01 = EV-MGMT-V2 · 02 = EV-Sandro-V1 · 03 = Ecovita---Sasha-2 */
 window.LANDING = {
   lang: 'es-AR',
@@ -11,24 +11,30 @@ window.LANDING = {
   },
 
   theme: {
-    brand: '#303888',
-    deep: '#1e2366',
-    accent: '#2a8fd6',
-    tint: '#ecf6fd',
+    mode: 'light',          // sitio blanco y celeste
+    brand: '#1f5fa8',
+    deep: '#174a86',
+    accent: '#2b9be0',
+    tint: '#eef7fd',
     sky: '#60b8e8',
-    ink: '#1c2140',
+    ink: '#183454',
+    muted: '#5b7390',
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&display=swap',
     headingFont: "'Nunito', system-ui, sans-serif",
     bodyFont: "'Nunito Sans', system-ui, sans-serif"
   },
 
+  // Ecualizador animado del panel izquierdo: burbujas de jabón en vez del puente
+  eq: 'bubbles',
+
   topTag: 'Propuesta de jingle',
 
   hero: {
     eyebrow: 'Propuesta de jingle para Ecovita',
-    title: 'Rinde, perfuma, acompaña',
+    title: 'Olor a limpio todo el día',
+    stacked: true,          // título debajo del logo, a todo el ancho
     // Palabras que giran alrededor del logo (se repiten solas hasta completar el círculo)
-    ring: ['Ecovita', 'Olor a limpio']
+    ring: ['Ecovita', 'Rinde', 'Perfuma', 'Acompaña']
   },
 
   rationale: [
